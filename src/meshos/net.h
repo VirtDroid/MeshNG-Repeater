@@ -92,6 +92,11 @@ private:
   MeshOSWifiStats _st;
   WiFiServer* _tcp = nullptr;
   WiFiClient _cli_client;
+  // Per-session CLI state.  These used to be function-static, which leaked
+  // across sessions: once anyone signed in, every later connection was
+  // treated as authenticated - no password prompt, full access.
+  bool       _cli_authed = false;
+  uint32_t   _cli_auth_started = 0;
   void (*_tcp_cb)(WiFiClient&) = nullptr;
 
   void join();

@@ -217,11 +217,15 @@ void MeshOSNet::loop(MeshOSMesh* mesh) {
 // password, then runs commands line by line, answering "  -> OK" / "  -> ...".
 void MeshOSNet::tcpCliLoop(MeshOSMesh* mesh) {
   if (!_cli_client || !_cli_client.connected()) {
+    _cli_authed = false;              // a dropped session does not stay signed in
+    _cli_auth_started = 0;
     if (_tcp->hasClient()) {
       WiFiClient c = _tcp->available();
       if (c) {
         _cli_client = c;
         _cli_client.setTimeout(120);
+        _cli_authed = false;          // every connection authenticates again
+        _cli_auth_started = 0;
         _cli_client.println("MeshNG repeater CLI");
         _cli_client.print("Password: ");
       }
@@ -229,22 +233,17 @@ void MeshOSNet::tcpCliLoop(MeshOSMesh* mesh) {
     return;
   }
 
-  static bool authed = false;
-  static uint32_t auth_started = 0;
-  if (!_cli_client.available()) {
-    if (!authed) return;
-    return;
-  }
+  if (!_cli_client.available()) return;
   String line = _cli_client.readStringUntil('\n');
   line.trim();
-  if (!authed) {
+  if (!_cli_authed) {
     if (line.length() == 0) return;
-    if (auth_started == 0) auth_started = millis();
-    if (millis() - auth_started > 30000) {
+    if (_cli_auth_started == 0) _cli_auth_started = millis();
+    if (millis() - _cli_auth_started > 30000) {
       _cli_client.println("  -> Err - sign-in timed out");
       _cli_client.stop();
-      authed = false;
-      auth_started = 0;
+      _cli_authed = false;
+      _cli_auth_started = 0;
       return;
     }
     bool ok = mesh->web().checkLogin("admin", line);
@@ -254,10 +253,9 @@ void MeshOSNet::tcpCliLoop(MeshOSMesh* mesh) {
     } else {
       Serial.println("TCP CLI: signed in");
       _cli_client.println("  -> OK - signed in");
-      authed = false;      // re-prompt is not wanted; mark below
-      authed = true;
+      _cli_authed = true;
     }
-    auth_started = 0;
+    _cli_auth_started = 0;
     return;
   }
 
