@@ -27,9 +27,10 @@ String MeshOSMesh::apiHello() {
   char b[512];
   snprintf(b, sizeof(b),
            "{\"proto\":\"meshos-rpt/1\",\"id\":\"%s\",\"pub\":\"%s\",\"name\":\"%s\","
-           "\"ver\":\"%s\",\"build\":\"%s\",\"board\":\"%s\",\"hw\":\"%s\",\"uptime\":%lu,"
+           "\"ver\":\"%s\",\"ver_full\":\"%s\",\"build\":\"%s\",\"board\":\"%s\",\"hw\":\"%s\",\"uptime\":%lu,"
            "\"time\":%lu,\"clock\":\"%s\",\"transport\":\"%s\",\"page\":%u}",
-           _id_hex, _pub_hex.c_str(), getNodePrefs()->node_name, MESHOS_VERSION, MESHOS_BUILD_DATE,
+           _id_hex, _pub_hex.c_str(), getNodePrefs()->node_name, MESHOS_VERSION,
+           MESHNG_VERSION_FULL, MESHOS_BUILD_DATE,
            "Heltec V4", board.getManufacturerName() ? board.getManufacturerName() : "Heltec V4.3 OLED",
            (unsigned long)uptimeSecs(), (unsigned long)time(nullptr),
            net().clockSource(), _running_tr, (unsigned)strlen(MESHOS_PAGE));
@@ -50,14 +51,15 @@ String MeshOSMesh::apiStatus() {
 
   char head[1400];
   snprintf(head, sizeof(head),
-           "{\"name\":\"%s\",\"id\":\"%s\",\"ver\":\"%s\",\"board\":\"%s\",\"hw\":\"%s\","
+           "{\"name\":\"%s\",\"id\":\"%s\",\"ver\":\"%s\",\"ver_full\":\"%s\",\"board\":\"%s\",\"hw\":\"%s\","
            "\"build\":\"%s\",\"build_num\":%d,\"role\":\"repeater\",\"uptime\":%lu,\"batt_mv\":%u,"
            "\"heap\":{\"free\":%u,\"min\":%u,\"block\":%u},\"time\":%lu,\"clock\":\"%s\","
            "\"setup\":%s,\"inherited\":%s,\"transport\":\"%s\",\"running\":\"%s\","
            "\"wifi\":{\"ssid\":\"%s\",\"up\":%s,\"ip\":\"%s\",\"rssi\":%d},"
            "\"eth\":{\"present\":%s,\"up\":%s,\"ip\":\"%s\"},"
            "\"ap\":{\"up\":%s,\"ip\":\"%s\"}",
-           getNodePrefs()->node_name, _id_hex, MESHOS_VERSION, "Heltec V4", "Heltec V4.3 OLED",
+           getNodePrefs()->node_name, _id_hex, MESHOS_VERSION, MESHNG_VERSION_FULL,
+           "Heltec V4", "Heltec V4.3 OLED",
            MESHOS_BUILD_DATE, MESHOS_BUILD_NUM, (unsigned long)uptimeSecs(),
            (unsigned)board.getBattMilliVolts(), (unsigned)freeb, (unsigned)minb,
            (unsigned)block, (unsigned long)time(nullptr), net().clockSource(),

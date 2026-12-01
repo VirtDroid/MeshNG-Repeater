@@ -230,7 +230,16 @@ void MeshOSUITask::renderPage() {
     // ---- 6. system: identity, version, clock, memory, last boot -----------
     case 5: {
       row(0); snprintf(line, sizeof(line), "%.20s", p->node_name); _display->print(line);
-      row(1); snprintf(line, sizeof(line), "%s v%.4s", _mesh->idHex(), MESHOS_UPSTREAM_VERSION);
+      // Full version, split over two rows: the panel fits 21 characters and
+      // "v1.18.0-meshng-1.1.0-81dbae5" is 29.  Row 0 carries the name and the
+      // id lives on the Status screen, so both rows go to the version, the
+      // second one sharing space with the build date.
+      const char* ver = MESHNG_VERSION_FULL;
+      const size_t vlen = strlen(ver);
+      row(1); snprintf(line, sizeof(line), "%.20s", ver); _display->print(line);
+      row(2);
+      if (vlen > 20) snprintf(line, sizeof(line), "%.9s %s", ver + 20, MESHNG_BUILD_SHORT);
+      else           snprintf(line, sizeof(line), "%s", MESHNG_BUILD_SHORT);
       _display->print(line);
       uint32_t now = (uint32_t)time(nullptr);
       if (now > 1700000000u) {
@@ -238,19 +247,15 @@ void MeshOSUITask::renderPage() {
         gmtime_r(&t, &tmv);
         static const char* MON[] = {"Jan","Feb","Mar","Apr","May","Jun",
                                     "Jul","Aug","Sep","Oct","Nov","Dec"};
-        row(2); snprintf(line, sizeof(line), "%2d %s %02d:%02d UTC", tmv.tm_mday,
+        row(3); snprintf(line, sizeof(line), "%2d %s %02d:%02d UTC", tmv.tm_mday,
                          MON[tmv.tm_mon % 12], tmv.tm_hour, tmv.tm_min); _display->print(line);
       } else {
-        row(2); _display->print("clock not set");
+        row(3); _display->print("clock not set");
       }
-      row(3); snprintf(line, sizeof(line), "heap %uK min %uK",
+      row(4); snprintf(line, sizeof(line), "heap %uK min %uK",
                        (unsigned)(ESP.getFreeHeap() / 1024),
                        (unsigned)(ESP.getMinFreeHeap() / 1024)); _display->print(line);
-      row(4); snprintf(line, sizeof(line), "boot %s", bootReasonName()); _display->print(line);
-      uint32_t up = _mesh->uptimeSecs();
-      row(5); snprintf(line, sizeof(line), "up %lud %luh %lum",
-                       (unsigned long)(up / 86400), (unsigned long)((up % 86400) / 3600),
-                       (unsigned long)((up % 3600) / 60)); _display->print(line);
+      row(5); snprintf(line, sizeof(line), "boot %.12s", bootReasonName()); _display->print(line);
       break;
     }
   }

@@ -103,11 +103,17 @@ full_version = f"{upstream_base}-meshng-{version}-{upstream_sha}"
 
 now = datetime.datetime.now()
 stamp = now.strftime("%b %d %Y %H:%M:%S")
+# Compact forms for the small screens: the OLED fits 21 characters per line, so
+# the full string needs two rows and the build date has to lose the year.
+version_full = f"v{full_version}"
+build_short = now.strftime("%d.%m %H:%M")
 
 env.Append(CPPDEFINES=[  # noqa: F821
     ("MESHOS_VERSION", env.StringifyMacro(version)),                    # noqa: F821
     ("MESHOS_UPSTREAM_VERSION", env.StringifyMacro(full_version)),      # noqa: F821
     ("MESHNG_UPSTREAM_BASE", env.StringifyMacro(upstream_base)),        # noqa: F821
+    ("MESHNG_VERSION_FULL", env.StringifyMacro(version_full)),          # noqa: F821
+    ("MESHNG_BUILD_SHORT", env.StringifyMacro(build_short)),            # noqa: F821
     ("MESHOS_BUILD_DATE", env.StringifyMacro(stamp)),                   # noqa: F821
     ("MESHOS_BUILD_NUM", build_num),
 ])
