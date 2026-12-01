@@ -1,0 +1,11 @@
+.DS_Store
+.lh
+/.ci
+/.pio
+/.vscode
+/logs
+/site
+/venv
+/build
+/examples/arduino/**/*idf_component.yml
+/examples/arduino/**/*idf_component.yml.orig

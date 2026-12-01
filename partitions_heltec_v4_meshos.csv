@@ -1,0 +1,11 @@
+# ESP-IDF partition table for Heltec V4 (16 MB flash), read back from the device
+# with esptool (offset 0x8000) — matches the layout the shipped firmware uses:
+#   nvs 20 KB, otadata 8 KB, app0 6400 KB, app1 6400 KB, spiffs 3456 KB, coredump 64 KB
+#
+# Name,     Type, SubType, Offset,   Size
+nvs,        data, nvs,     0x9000,   0x5000
+otadata,    data, ota,     0xE000,   0x2000
+app0,       app,  ota_0,   0x10000,  0x640000
+app1,       app,  ota_1,   0x650000, 0x640000
+spiffs,     data, spiffs,  0xC90000, 0x360000
+coredump,   data, coredump,0xFF0000, 0x10000

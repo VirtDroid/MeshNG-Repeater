@@ -1,0 +1,30 @@
+# PlatformIO build output
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# Generated copy of upstream, re-created before every build
+vendored/
+
+# Local build counter (changes on every build, not worth a commit)
+build_number.txt
+
+# Python
+__pycache__/
+*.pyc
+.python-version
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Flashing output
+out/
+*.uf2
+firmware-*.bin
+
+# Research artefacts kept outside the repository
+work/
+backup/
+*.log
