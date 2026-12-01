@@ -28,6 +28,8 @@ broker, with a JWT-free plain-TCP session, retry and drop accounting.
 prefixes, sender and text rules, malformed-frame rejection, with dry-run mode
 and per-reason drop counters.
 
+**Spam protection** - block channels or entry repieters, where spam activity is detected.
+
 **OLED** — six full-screen pages: status, radio and link, network, neighbours,
 regions and filter, system.
 
