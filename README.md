@@ -56,6 +56,27 @@ python -m platformio run -e heltec_v4_meshos_repeater
 Output: `.pio/build/heltec_v4_meshos_repeater/firmware.bin` (application) and
 `firmware-merged.bin` (whole layout, flash at `0x0`).
 
+## Ready-made images
+
+`firmware/` holds the images of each release, named after the version the node
+reports:
+
+```
+firmware/MeshNG-Repeater-HeltecV4-v1.18.0-meshng-1.1.0-81dbae5-app.bin      -> 0x10000
+firmware/MeshNG-Repeater-HeltecV4-v1.18.0-meshng-1.1.0-81dbae5-merged.bin   -> 0x0
+firmware/SHA256SUMS
+```
+
+`-app` keeps settings and identity; `-merged` is for a blank board. Check a file
+with `sha256sum -c SHA256SUMS`. To add a new one after a build:
+
+```bash
+python scripts/release_bins.py
+```
+
+Binaries are committed only when the version changes — git keeps every blob in
+history, so each committed pair costs about 2.5 MB permanently.
+
 Third-party libraries are vendored under `libs/` so the build needs no network.
 
 ## Version

@@ -120,6 +120,19 @@ before compile. The copy exists because upstream's `library.json` points at an
 SCons `extraScript` that would run inside this project; the hook drops that and
 the dependency list. Nothing in the copy is edited.
 
+## Firmware images
+
+`firmware/` holds the release images, named after the version the node reports:
+
+```bash
+python scripts/release_bins.py     # after a build, copies both images + SHA256SUMS
+```
+
+Commit them **only when `version.txt` changes**. Git keeps every blob forever,
+so a committed pair costs about 2.5 MB permanently; intermediate builds stay
+out of the repository. The script reads `.pio/buildstamp.json`, which
+`buildstamp.py` writes, so the version is computed in one place only.
+
 ## Verification
 
 | Tool | What it proves |
@@ -127,6 +140,7 @@ the dependency list. Nothing in the copy is edited.
 | `tools/parity_test.py --host <ip>` | 76 checks against the live device: identity, status JSON, graph, finder, prefs, regions, CLI |
 | `tools/check_upstream.py` | fork and upstream are in sync |
 | `tools/mqtt_probe.py` | broker reachability and the real CONNACK code |
+| `python scripts/release_bins.py` | copies the built images into `firmware/` with a versioned name |
 | `tools/extract_page.py` | regenerates `src/meshos/web_page.h` from the shipped HTML — **it overwrites the file**, edit the source, not the header |
 
 A build that compiles is not a working firmware. Every UI change gets looked at

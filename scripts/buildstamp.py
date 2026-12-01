@@ -118,5 +118,20 @@ env.Append(CPPDEFINES=[  # noqa: F821
     ("MESHOS_BUILD_NUM", build_num),
 ])
 
+# One machine-readable record of what this build is.  scripts/release_bins.py
+# reads it, so the version is computed in exactly one place.
+import json
+info_path = os.path.join(proj, ".pio", "buildstamp.json")
+os.makedirs(os.path.dirname(info_path), exist_ok=True)
+with open(info_path, "w", encoding="utf-8") as f:
+    json.dump({
+        "version": version,
+        "upstream_base": upstream_base,
+        "upstream_sha": upstream_sha,
+        "version_full": version_full,
+        "build_num": build_num,
+        "build_stamp": stamp,
+    }, f, indent=2)
+
 print(f"[buildstamp] MeshNG {version} on MeshCore {upstream_base}-{upstream_sha} "
       f"build #{build_num}  {stamp}")
