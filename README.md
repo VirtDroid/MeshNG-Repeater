@@ -58,26 +58,27 @@ Output: `.pio/build/heltec_v4_meshos_repeater/firmware.bin` (application) and
 
 ## Ready-made images
 
-`firmware/` holds the images of each release, named after the version the node
-reports:
+Images are attached to [GitHub Releases](https://github.com/VirtDroid/MeshNG-Repeater/releases),
+tagged with the version the node reports. Nothing binary is committed here — git
+would keep every build in history forever.
 
 ```
-firmware/MeshNG-Repeater-HeltecV4-v1.18.0-meshng-1.1.0-81dbae5-app.bin      -> 0x10000
-firmware/MeshNG-Repeater-HeltecV4-v1.18.0-meshng-1.1.0-81dbae5-merged.bin   -> 0x0
-firmware/SHA256SUMS
+MeshNG-Repeater-HeltecV4-<version>-app.bin      -> 0x10000  upgrade, keeps settings
+MeshNG-Repeater-HeltecV4-<version>-merged.bin   -> 0x0      blank board, whole layout
 ```
 
-`-app` keeps settings and identity; `-merged` is for a blank board. Check a file
-with `sha256sum -c SHA256SUMS`. To add a new one after a build:
+Checksums are in [`firmware/SHA256SUMS`](firmware/SHA256SUMS):
 
 ```bash
-python scripts/release_bins.py
+curl -sLO https://raw.githubusercontent.com/VirtDroid/MeshNG-Repeater/main/firmware/SHA256SUMS
+sha256sum -c SHA256SUMS
 ```
 
-Binaries are committed only when the version changes — git keeps every blob in
-history, so each committed pair costs about 2.5 MB permanently.
+Publish a build (creates or refreshes the release and rewrites the checksums):
 
-Third-party libraries are vendored under `libs/` so the build needs no network.
+```bash
+python scripts/release_bins.py --upload
+```
 
 ## Version
 

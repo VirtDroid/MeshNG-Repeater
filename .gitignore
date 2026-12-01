@@ -31,3 +31,6 @@ firmware-*.bin
 work/
 backup/
 *.log
+
+# release images live in GitHub Releases, not in git history
+firmware/*.bin

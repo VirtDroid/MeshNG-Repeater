@@ -122,16 +122,24 @@ the dependency list. Nothing in the copy is edited.
 
 ## Firmware images
 
-`firmware/` holds the release images, named after the version the node reports:
+Images are published as GitHub release assets, tagged with the version the node
+reports; the repository keeps only their checksums.
 
 ```bash
-python scripts/release_bins.py     # after a build, copies both images + SHA256SUMS
+python scripts/release_bins.py --upload    # build must have run first
 ```
 
-Commit them **only when `version.txt` changes**. Git keeps every blob forever,
-so a committed pair costs about 2.5 MB permanently; intermediate builds stay
-out of the repository. The script reads `.pio/buildstamp.json`, which
-`buildstamp.py` writes, so the version is computed in one place only.
+The script creates or refreshes the release for `.pio/buildstamp.json`'s
+version, attaches both images, and rewrites `firmware/SHA256SUMS`. Commit that
+file — it is the only tracked thing that changes.
+
+Why not keep the binaries here: git keeps every blob in history forever, so a
+pair costs about 2.5 MB permanently per build. Release assets live outside the
+repository and are neither size- nor bandwidth-billed (docs: About releases,
+"Storage and bandwidth quotas"). The upload takes its token from `--token`,
+`$GITHUB_TOKEN`, or the git credential helper.
+
+Never commit `firmware/*.bin` — it is in `.gitignore` for that reason.
 
 ## Verification
 
@@ -140,7 +148,7 @@ out of the repository. The script reads `.pio/buildstamp.json`, which
 | `tools/parity_test.py --host <ip>` | 76 checks against the live device: identity, status JSON, graph, finder, prefs, regions, CLI |
 | `tools/check_upstream.py` | fork and upstream are in sync |
 | `tools/mqtt_probe.py` | broker reachability and the real CONNACK code |
-| `python scripts/release_bins.py` | copies the built images into `firmware/` with a versioned name |
+| `python scripts/release_bins.py --upload` | the release assets match the build (compare `SHA256SUMS`) |
 | `tools/extract_page.py` | regenerates `src/meshos/web_page.h` from the shipped HTML — **it overwrites the file**, edit the source, not the header |
 
 A build that compiles is not a working firmware. Every UI change gets looked at

@@ -1,2 +1,6 @@
+# MeshNG Repeater v1.18.0-meshng-1.1.0-81dbae5  build #153  Dec 01 2026 19:29:12
+# upstream MeshCore 1.18.0-81dbae5
+# https://github.com/VirtDroid/MeshNG-Repeater/releases/tag/v1.18.0-meshng-1.1.0-81dbae5
+# verify a download: sha256sum -c SHA256SUMS
 a00699de128289360b27cf093305db172b8af2a592558ea931c93bff4ffa863f  MeshNG-Repeater-HeltecV4-v1.18.0-meshng-1.1.0-81dbae5-app.bin
 abad18045369727591df7345bdcf7948c37803df6b3f007e394d350eb0d1b34a  MeshNG-Repeater-HeltecV4-v1.18.0-meshng-1.1.0-81dbae5-merged.bin
