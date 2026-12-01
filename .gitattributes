@@ -1,0 +1,8 @@
+# Line-ending policy.
+#
+# Last matching rule wins, so the specific rule has to come after the default.
+* text=auto
+
+# Patch files must stay byte-exact: git normalising them would make them stop
+# applying depending on the platform's checkout settings.
+patches/*.patch -text

@@ -7,6 +7,8 @@
 #include "meshcore_adapter/adapter.h"
 #include "meshos/filter/filter.h"
 #include "meshos/channelbook.h"
+#include "meshos/net.h"        // g_mesh_net, bound below
+#include "meshos/ui_task.h"    // meshos_ui, driven below
 #include <esp_heap_caps.h>
 #include <SHA256.h>
 
@@ -32,6 +34,10 @@ const char* MeshOSMesh::autoNodeName() {
 
 void MeshOSMesh::begin(FILESYSTEM* fs) {
   _fs_ptr = fs;
+
+  // Bind the shared pointer first: the observer and the web page reach the
+  // network through g_mesh_net, and the base class may already start them.
+  g_mesh_net = &net();
   // upstream: loads /prefs.json, then starts the mesh.  The identity is loaded
   // (or generated) by bootInit(), before this, exactly as upstream main.cpp does.
   ::MyMesh::begin(fs);
@@ -91,6 +97,10 @@ void MeshOSMesh::begin(FILESYSTEM* fs) {
                    "flood advert 47 h");
     savePrefs();
   }
+
+  // OLED pages.  Started here, at the end of begin(), which is where upstream
+  // would have called ui_task.begin(): the entries above must exist first.
+  meshos_ui.begin(this);
 }
 
 // Identity load/generate, mirroring upstream main.cpp: the public key's first
@@ -157,6 +167,7 @@ void MeshOSMesh::loop() {
   _last_ms = now;
   ::MyMesh::loop();
   tickMeshOS();
+  meshos_ui.loop();   // OLED pages + button; upstream calls ui_task.loop() here
 }
 
 uint32_t MeshOSMesh::rxErrors() const {

@@ -1,0 +1,129 @@
+# Patch applied to upstream's examples/simple_repeater/main.cpp.
+#
+# scripts/gen_main.py applies this to the pinned submodule at build time and
+# writes the result to src/main.cpp (generated, not tracked).  Nothing under
+# upstream/ is modified.
+#
+# Rules for editing this file:
+#   * every line here is a line this project no longer inherits - keep it small
+#   * applied with zero fuzz; if upstream moves, the build fails loudly and
+#     this file is what needs updating
+#   * prefer moving logic into src/meshos/ (bootstrap.cpp, MyMesh.cpp) over
+#     growing a hunk
+--- a/examples/simple_repeater/main.cpp
++++ b/examples/simple_repeater/main.cpp
+@@ -1,12 +1,11 @@
+ #include <Arduino.h>   // needed for PlatformIO
+ #include <Mesh.h>
+ 
+-#include "MyMesh.h"
+-
+-#ifdef DISPLAY_CLASS
+-  #include "UITask.h"
+-  static UITask ui_task(board, display);
+-#endif
++#include "MyMesh.h"                  // this project's MeshOSMesh, not upstream's
++#include "meshos/bootstrap.h"        // clock seed + filesystem mount policy
++
++// The OLED pages belong to this project's layer: MeshOSMesh starts and drives
++// them, so upstream's UITask instance and its header are not used here.
+ 
+ #ifdef ETHERNET_ENABLED
+   #define ETHERNET_CLI_BANNER "MeshCore Repeater CLI"
+@@ -16,7 +15,7 @@
+ StdRNG fast_rng;
+ SimpleMeshTables tables;
+ 
+-MyMesh the_mesh(board, radio_driver, *new ArduinoMillis(), fast_rng, rtc_clock, tables);
++MeshOSMesh the_mesh(board, radio_driver, *new ArduinoMillis(), fast_rng, rtc_clock, tables);
+ 
+ void halt() {
+   while (1) ;
+@@ -38,6 +37,10 @@
+ void setup() {
+   Serial.begin(115200);
+   delay(1000);
++  Serial.printf("\nMeshNG repeater %s (Build: %s)\n", MESHOS_VERSION, MESHOS_BUILD_DATE);
++
++  // Seed the clock before anything reads it; see bootstrap.cpp.
++  meshng::seedClockIfBogus();
+ 
+   board.begin();
+ 
+@@ -67,32 +70,13 @@
+ 
+   fast_rng.begin(radio_driver.getRngSeed());
+ 
+-  FILESYSTEM* fs;
+-#if defined(NRF52_PLATFORM) || defined(STM32_PLATFORM)
+-  InternalFS.begin();
+-  fs = &InternalFS;
+-  IdentityStore store(InternalFS, "");
+-#elif defined(ESP32)
+-  SPIFFS.begin(true);
+-  fs = &SPIFFS;
+-  IdentityStore store(SPIFFS, "/identity");
+-#elif defined(RP2040_PLATFORM)
+-  LittleFS.begin();
+-  fs = &LittleFS;
+-  IdentityStore store(LittleFS, "/identity");
+-  store.begin();
+-#else
+-  #error "need to define filesystem"
+-#endif
+-  if (!store.load("_main", the_mesh.self_id)) {
+-    MESH_DEBUG_PRINTLN("Generating new keypair");
+-    the_mesh.self_id = radio_new_identity();   // create new random identity
+-    int count = 0;
+-    while (count < 10 && (the_mesh.self_id.pub_key[0] == 0x00 || the_mesh.self_id.pub_key[0] == 0xFF)) {  // reserved id hashes
+-      the_mesh.self_id = radio_new_identity(); count++;
+-    }
+-    store.save("_main", the_mesh.self_id);
+-  }
++  // This build targets ESP32 only, and the mount policy matters: formatting on
++  // any mount failure is what wipes a node's identity and network settings.
++  // See meshng::mountFilesystem() in bootstrap.cpp.
++  FILESYSTEM* fs = meshng::mountFilesystem();
++
++  // Identity load/generate, plus the short id strings the layer reports.
++  the_mesh.bootInit(fs);
+ 
+   Serial.print("Repeater ID: ");
+   mesh::Utils::printHex(Serial, the_mesh.self_id.pub_key, PUB_KEY_SIZE); Serial.println();
+@@ -107,7 +91,7 @@
+   the_mesh.begin(fs);
+ 
+ #ifdef DISPLAY_CLASS
+-  ui_task.begin(the_mesh.getNodePrefs(), FIRMWARE_BUILD_DATE, FIRMWARE_VERSION);
++  // OLED pages are started by MeshOSMesh::begin().
+ #endif
+ 
+ #ifdef ETHERNET_ENABLED
+@@ -149,7 +133,7 @@
+   if (len > 0 && command[len - 1] == '\r') {  // received complete line
+     Serial.print('\n');
+     command[len - 1] = 0;  // replace newline with C string null terminator
+-    char reply[160];
++    char reply[1024];     // fork replies reach 640 bytes; upstream's 160 overflows
+     reply[0] = 0;
+ #ifdef ETHERNET_ENABLED
+     if (!ethernet_handle_command(command, reply)) {
+@@ -198,7 +182,7 @@
+   the_mesh.loop();
+   sensors.loop();
+ #ifdef DISPLAY_CLASS
+-  ui_task.loop();
++  // OLED pages are driven by MeshOSMesh::loop().
+ #endif
+   rtc_clock.tick();
+ 
+@@ -214,4 +198,9 @@
+     }
+ #endif
+   }
++
++  // Yield once per iteration.  This layer runs an AsyncWebServer and a TCP CLI
++  // alongside upstream's mesh loop, and the previous hand-written entry point
++  // did the same, so the loop tasks keep getting scheduled.
++  delay(1);
+ }

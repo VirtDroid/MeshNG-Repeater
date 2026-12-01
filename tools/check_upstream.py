@@ -181,12 +181,51 @@ def check_cli():
         print("                no collisions")
 
 
+# ------------------------------------------------------- 4. entry point patch --
+def check_main_patch():
+    """The entry point is generated: upstream's main.cpp + patches/main.cpp.patch.
+
+    A dry run here is the cheapest early warning that upstream moved a line the
+    patch anchors on - the real build fails on it too, but after a minute of
+    compiling everything else.
+    """
+    patch_path = os.path.join(ROOT, "patches", "main.cpp.patch")
+    upstream_main = os.path.join(UPSTREAM, "examples", "simple_repeater", "main.cpp")
+
+    if not os.path.isfile(patch_path) or not os.path.isfile(upstream_main):
+        print("\nmain.cpp patch: skipped (missing file)")
+        return
+
+    import shutil
+    import tempfile
+    work = os.path.join(tempfile.gettempdir(), "meshng_maincheck")
+    shutil.rmtree(work, ignore_errors=True)
+    os.makedirs(os.path.join(work, "examples", "simple_repeater"))
+    shutil.copy2(upstream_main, os.path.join(work, "examples", "simple_repeater", "main.cpp"))
+
+    with open(patch_path, "rb") as fh:
+        proc = subprocess.run(
+            ["patch", "-p1", "-F0", "--binary", "--dry-run", "-s"],
+            cwd=work, stdin=fh, capture_output=True, text=True,
+        )
+
+    if proc.returncode == 0:
+        print("\nmain.cpp patch: applies cleanly to the pinned upstream")
+    else:
+        print("\nmain.cpp patch: DOES NOT APPLY")
+        for line in (proc.stdout or proc.stderr or "").splitlines()[:12]:
+            print(f"                {line}")
+        problems.append("patches/main.cpp.patch no longer applies - update it for the "
+                        "new upstream before building")
+
+
 if __name__ == "__main__":
     if not os.path.isdir(UPSTREAM):
         sys.exit("upstream/ not found - run: git submodule update --init --recursive")
     check_baseline()
     check_flags()
     check_cli()
+    check_main_patch()
 
     print()
     if problems:

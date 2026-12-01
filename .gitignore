@@ -6,6 +6,9 @@
 # Generated copy of upstream, re-created before every build
 vendored/
 
+# Entry point generated from upstream's main.cpp + patches/main.cpp.patch
+src/main.cpp
+
 # Local build counter (changes on every build, not worth a commit)
 build_number.txt
 
